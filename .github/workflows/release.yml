@@ -1,7 +1,7 @@
 name: Release
 
 # Actions -> Release -> Run workflow, pick patch / minor / major.
-# Works out the next version from the latest vX.Y.Z tag, builds a signed APK and publishes it as
+# Works out the next version from the latest vX.Y.Z tag, builds the signed GitHub-build APK and publishes it as
 # a GitHub release (which also creates the tag). The private app store picks it up
 # from there.
 on:
@@ -70,12 +70,12 @@ jobs:
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
           export KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
-          ./gradlew --no-daemon assembleRelease \
+          ./gradlew --no-daemon :app:assembleGithubRelease \
             -PversionName="${{ steps.version.outputs.version }}" \
             -PversionCode="${{ steps.version.outputs.code }}"
           rm "$RUNNER_TEMP/release.jks"
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/mindscroll-${{ steps.version.outputs.version }}.apk"
+          cp app/build/outputs/apk/github/release/app-github-release.apk "dist/mindscroll-${{ steps.version.outputs.version }}.apk"
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2

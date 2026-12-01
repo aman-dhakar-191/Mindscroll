@@ -33,6 +33,9 @@ android {
                 storePassword = System.getenv("KEYSTORE_PASSWORD")
                 keyAlias = System.getenv("KEY_ALIAS")
                 keyPassword = System.getenv("KEY_PASSWORD")
+                // v3 carries the signing-key lineage that stores (e.g. Indus) check; v2 for older verifiers.
+                enableV2Signing = true
+                enableV3Signing = true
             }
         }
     }
@@ -41,6 +44,24 @@ android {
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+        }
+    }
+
+    // Two release channels from the same code (src/main is shared), like Passkey Vault's:
+    //  - github: GitHub releases and the private app store. src/github adds the experimental
+    //            "bank test" accessibility entry (BankTestService).
+    //  - store:  Indus Appstore / Google Play, which install and update the app themselves. Bank apps
+    //            that refuse sideloaded accessibility services may accept a store install. It has none
+    //            of src/github (checked by scripts/check-store-build.sh).
+    // Same package and signing key, so either can update the other. The copy installed last sets
+    // which store the phone records as the installer.
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("github") {
+            dimension = "distribution"
+        }
+        create("store") {
+            dimension = "distribution"
         }
     }
 

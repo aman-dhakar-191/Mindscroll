@@ -27,14 +27,18 @@ jobs:
         run: scripts/test-next-version.sh
 
       - name: Unit tests
-        run: ./gradlew --no-daemon testDebugUnitTest
+        run: ./gradlew --no-daemon :app:testGithubDebugUnitTest :app:testStoreDebugUnitTest testDebugUnitTest
 
       # Not signed with the release key; versionCode 1 so it never blocks a real release.
-      - name: Build APK
+      - name: Build APKs
         run: |
           ./gradlew --no-daemon assembleRelease -PversionName=0.0.0-dev -PversionCode=1
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk dist/mindscroll-dev.apk
+          cp app/build/outputs/apk/github/release/app-github-release.apk dist/mindscroll-dev.apk
+          cp app/build/outputs/apk/store/release/app-store-release.apk dist/mindscroll-store-dev.apk
+
+      - name: Check the store build has no GitHub-only code
+        run: scripts/check-store-build.sh dist/mindscroll-store-dev.apk --github dist/mindscroll-dev.apk
 
       - uses: actions/upload-artifact@v4
         with:
