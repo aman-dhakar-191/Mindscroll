@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GitHub build only: the bank test entry (see BankTestService). -->
+<resources>
+    <string name="bank_test_label">Mindscroll bank test (experimental)</string>
+    <string name="bank_test_description">An experiment, not the reel counter. It asks for less than the counter: it can\'t see what\'s on the screen at all, only that a tracked app scrolled or changed screen. Turn the reel counter off and this on to check whether your bank app opens. It counts nothing; it only writes what it noticed to the detection log.</string>
+</resources>

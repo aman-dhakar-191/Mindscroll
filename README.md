@@ -116,9 +116,9 @@ service draws them.
 
 Some bank apps refuse to open while the reel counter's accessibility service is on. The Contacts
 app's helper, which can't read screen content, doesn't trigger that. To test whether that is the
-difference, Android's accessibility list has a second entry, **Mindscroll bank test
+difference, the GitHub build's accessibility list has a second entry, **Mindscroll bank test
 (experimental)**: it declares only scroll and screen-change events, can't read window content,
-counts nothing and draws nothing ([`BankTestService`](app/src/main/java/io/github/amandhakar/mindscroll/service/BankTestService.kt)).
+counts nothing and draws nothing ([`BankTestService`](app/src/github/java/io/github/amandhakar/mindscroll/service/BankTestService.kt)).
 Turn the reel counter off and the bank test on, then open the bank app. The detection log shows
 `bank test:` lines with what a scroll still carries without screen access.
 
@@ -238,10 +238,34 @@ The first release starts from `0.0.0`, so pick **minor** to get `0.1.0`. `versio
 The [Android workflow](.github/workflows/android.yml) runs the unit tests and an unsigned test
 build on every pull request and on `main`.
 
+### Store build (Indus Appstore, Google Play)
+
+There are two builds of the same code, like Passkey Vault's:
+
+| Channel | Gradle flavor | How it's released |
+| --- | --- | --- |
+| GitHub releases, private app store | `github` | *Actions → Release* (above) |
+| Indus Appstore / Google Play | `store` | release on GitHub first, then *Actions → Store release* |
+
+*Store release* builds an already released version as a signed `.apk` (Indus) and `.aab` (Play),
+same key and `versionCode` as the GitHub release, and keeps them as a 30-day download on the run.
+The store build has none of `app/src/github/` (today: the bank test accessibility entry), checked
+by [`scripts/check-store-build.sh`](scripts/check-store-build.sh) in CI and in that workflow.
+
+Both builds share the package and key, so either can update the other. Android records the store
+that installed the copy last, and some bank apps only accept accessibility services from known
+stores, so a phone that should pass them must only take updates from Indus or Play.
+
+**Uploading to Indus from GitHub:** publish the app once by hand in the Indus developer console.
+Then tick *Upload to Indus Appstore* when running *Store release*. One-time setup: create an API
+token in the Indus developer console (*Tools & Resources*) and add it as the
+`INDUS_APP_STORE_API_TOKEN` secret of an `indus-appstore` environment (*Settings → Environments*,
+where you can require your own approval). Indus still reviews each update.
+
 ## Building locally
 
 Needs JDK 17 and the Android SDK.
 
 ```sh
-./gradlew testDebugUnitTest assembleDebug
+./gradlew :app:testGithubDebugUnitTest assembleGithubDebug
 ```

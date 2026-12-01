@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GitHub build only (GitHub releases and the private app store). Merged into src/main's manifest. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Experiment for bank apps that refuse to open while the reel counter is on: the same
+             app with a service that can't read screen content, like the Contacts helper. -->
+        <service
+            android:name=".service.BankTestService"
+            android:exported="false"
+            android:label="@string/bank_test_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_bank_test" />
+        </service>
+    </application>
+</manifest>
