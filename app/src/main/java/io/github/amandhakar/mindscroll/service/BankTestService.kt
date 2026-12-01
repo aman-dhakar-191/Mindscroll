@@ -8,10 +8,9 @@ import io.github.amandhakar.mindscroll.tracker.TrackedApps
 /**
  * Experiment, not a tracker. Bank apps refuse to open while the reel counter's service is on,
  * yet open with the Contacts app's helper on, which can't read window content. This service
- * declares the same little (see `accessibility_bank_test.xml`), so turning the counter off and
- * this on shows whether that is the difference. It counts nothing and draws nothing: it writes
- * what a scroll event still carries without screen access to the detection log, to judge whether
- * reels could be counted this way.
+ * declares exactly what that helper declares (see `accessibility_bank_test.xml`: screen changes
+ * only, 1 s timeout), so turning the counter off and this on shows whether the declaration is the
+ * difference. It counts nothing and draws nothing; it logs screen changes in tracked apps.
  */
 class BankTestService : AccessibilityService() {
     private val lastLine = mutableMapOf<String, String>()
