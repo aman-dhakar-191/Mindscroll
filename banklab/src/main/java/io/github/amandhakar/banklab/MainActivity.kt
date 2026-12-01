@@ -1,6 +1,9 @@
 package io.github.amandhakar.banklab
 
 import android.app.Activity
+import android.app.ActivityManager
+import android.app.ApplicationExitInfo
+import android.net.Uri
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -44,6 +47,9 @@ class MainActivity : Activity() {
         column.addView(button("Open accessibility settings") {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         })
+        column.addView(button("Open Bank Lab's app info (battery, autostart)") {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+        })
         column.addView(button("Refresh") { refresh() })
         column.addView(button("Copy report") { copy() })
         report = text("", 13f).apply { setTextIsSelectable(true); typeface = Typeface.MONOSPACE }
@@ -65,20 +71,24 @@ class MainActivity : Activity() {
         out.appendLine("Bank Lab installed from: ${installer(packageName)}")
         out.appendLine()
 
-        val connected = LabService.prefs(this)
+        val am = getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
+        val running = am.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
         val enabledSetting = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
         out.appendLine("Bank Lab entries:")
         for ((key, cls) in listOf("A" to EmptyService::class.java, "B" to ContactsLikeService::class.java, "C" to ScreenReadingService::class.java)) {
             val on = enabledSetting.contains("$packageName/${cls.name}") || enabledSetting.contains("$packageName/.${cls.simpleName}")
-            val running = connected.contains(key)
-            out.appendLine("  $key: ${if (on) "switched on" else "off"}${if (on) if (running) ", running" else ", NOT running" else ""}")
+            val isRunning = running.any { it.resolveInfo.serviceInfo.packageName == packageName && it.resolveInfo.serviceInfo.name == cls.name }
+            val state = when {
+                isRunning -> "on, running"
+                on -> "on, NOT running (Android stopped it: switch it off and on)"
+                else -> "off"
+            }
+            out.appendLine("  $key: $state")
         }
         out.appendLine()
 
         // The list below is what AccessibilityManager gives any app, a bank app included: only
         // services that are switched on AND connected.
-        val am = getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
-        val running = am.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
         out.appendLine("Running accessibility services a bank app can see (${running.size}):")
         if (running.isEmpty()) out.appendLine("  none")
         for (info in running) {
@@ -95,7 +105,47 @@ class MainActivity : Activity() {
         out.appendLine("Switched on in Settings (${listed.size}):")
         if (listed.isEmpty()) out.appendLine("  none")
         for (entry in listed) out.appendLine("  $entry")
+        out.appendLine()
+
+        out.appendLine("Why Bank Lab's processes stopped lately (newest first):")
+        val exits = exitReasons()
+        if (exits.isEmpty()) out.appendLine("  none recorded")
+        for (line in exits) out.appendLine("  $line")
         return out.toString()
+    }
+
+    /** What Android recorded about this app's processes stopping (Android 11+). ":a11y" is the services' process. */
+    private fun exitReasons(): List<String> {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return listOf("needs Android 11 or newer")
+        return try {
+            val time = java.text.SimpleDateFormat("MM-dd HH:mm:ss", java.util.Locale.US)
+            (getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager)
+                .getHistoricalProcessExitReasons(packageName, 0, 10)
+                .map { info ->
+                    val process = info.processName.removePrefix(packageName).ifEmpty { "main" }
+                    val why = info.description?.takeIf { it.isNotBlank() }?.let { ", $it" } ?: ""
+                    "${time.format(java.util.Date(info.timestamp))} $process: ${exitReason(info.reason)}$why"
+                }
+        } catch (e: Exception) {
+            listOf("couldn't read: ${e.javaClass.simpleName}")
+        }
+    }
+
+    private fun exitReason(reason: Int): String = when (reason) {
+        ApplicationExitInfo.REASON_EXIT_SELF -> "exited by itself"
+        ApplicationExitInfo.REASON_SIGNALED -> "killed by a signal"
+        ApplicationExitInfo.REASON_LOW_MEMORY -> "low memory"
+        ApplicationExitInfo.REASON_CRASH -> "CRASH"
+        ApplicationExitInfo.REASON_CRASH_NATIVE -> "native CRASH"
+        ApplicationExitInfo.REASON_ANR -> "not responding"
+        ApplicationExitInfo.REASON_INITIALIZATION_FAILURE -> "failed to start"
+        ApplicationExitInfo.REASON_PERMISSION_CHANGE -> "permission changed"
+        ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "used too many resources"
+        ApplicationExitInfo.REASON_USER_REQUESTED -> "closed by you (recents, force stop)"
+        ApplicationExitInfo.REASON_USER_STOPPED -> "stopped by you"
+        ApplicationExitInfo.REASON_DEPENDENCY_DIED -> "something it depended on stopped"
+        ApplicationExitInfo.REASON_OTHER -> "killed by the system (other)"
+        else -> "reason $reason"
     }
 
     private fun installer(pkg: String): String = try {

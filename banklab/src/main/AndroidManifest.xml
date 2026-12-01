@@ -16,8 +16,13 @@
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.NoActionBar">
 
+        <!-- The three services run in their own process (":a11y"), like the Contacts helper. In the app's
+             main process, the phone killing or closing Bank Lab's screen took the running service down
+             with it, and Android then shows it as not working and won't start it again until it's
+             switched off and on. -->
         <service
             android:name=".EmptyService"
+            android:process=":a11y"
             android:exported="false"
             android:label="Bank Lab A: does nothing"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
@@ -31,6 +36,7 @@
 
         <service
             android:name=".ContactsLikeService"
+            android:process=":a11y"
             android:exported="false"
             android:label="Bank Lab B: like Contacts"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
@@ -44,6 +50,7 @@
 
         <service
             android:name=".ScreenReadingService"
+            android:process=":a11y"
             android:exported="false"
             android:label="Bank Lab C: like Mindscroll"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
