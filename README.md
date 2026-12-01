@@ -104,10 +104,10 @@ service draws them.
 Some bank apps refuse to open while the reel counter's accessibility service is on. The Contacts
 app's helper, which can't read screen content, doesn't trigger that. To test whether that is the
 difference, Android's accessibility list has a second entry, **Mindscroll bank test
-(experimental)**: it declares only scroll and screen-change events, can't read window content,
-counts nothing and draws nothing ([`BankTestService`](app/src/main/java/io/github/amandhakar/mindscroll/service/BankTestService.kt)).
+(experimental)**: it declares exactly what the Contacts helper declares (screen changes only,
+no window content), counts nothing and draws nothing ([`BankTestService`](app/src/main/java/io/github/amandhakar/mindscroll/service/BankTestService.kt)).
 Turn the reel counter off and the bank test on, then open the bank app. The detection log shows
-`bank test:` lines with what a scroll still carries without screen access.
+`bank test:` lines for screen changes in tracked apps.
 
 ## How reels are counted
 
