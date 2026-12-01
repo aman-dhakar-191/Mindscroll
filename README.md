@@ -1,5 +1,16 @@
 # Mindscroll
 
+![The home screen, the camera patch with Mo and a live timer over a reel, and the panel](docs/images/screens.jpg)
+
+<p align="center">
+  <img src="docs/images/mo-counts.gif" alt="The camera patch counting reels while Mo reacts" width="360">
+</p>
+
+The pictures are drawn from the app's Compose and drawing code (colours, layout, Mo's shapes and
+lines), not taken on a phone; the numbers in them are made up. For the full product overview
+(who it's for, every feature, architecture, permissions and privacy, known limits, roadmap) see
+**[PRODUCT.md](PRODUCT.md)**.
+
 A personal digital wellbeing tracker for Android. It counts the reels and shorts you watch and
 the time you spend in the apps you choose to track (Instagram, YouTube and Facebook to start),
 and keeps today's numbers in front of you, with **Mo** keeping you company:
@@ -39,6 +50,8 @@ and keeps today's numbers in front of you, with **Mo** keeping you company:
 - **Home screen widget** with Mo, the count and Mo's line.
 
 ## Meet Mo
+
+![Mo's five moods: chill, curious, wobbly, dizzy and running on fumes](docs/images/moods.png)
 
 Mo is a small, soft blob who lives in the hole your front camera sits in ("a studio
 apartment, great view of your face"). Mo sees every reel you see, through the same glass, so a
