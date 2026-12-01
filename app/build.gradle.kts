@@ -3,6 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
+    id("androidx.room")
     id("com.google.gms.google-services")
     id("com.google.firebase.crashlytics")
 }
@@ -81,10 +82,11 @@ kotlin {
     }
 }
 
-ksp {
+room {
     // Room writes each schema version here. Commit these files: future migrations are
-    // checked against them.
-    arg("room.schemaLocation", "$projectDir/schemas")
+    // checked against them. The Room Gradle plugin (not a ksp arg) so the github and store
+    // builds can compile side by side without writing the same schema file at once.
+    schemaDirectory("$projectDir/schemas")
 }
 
 dependencies {
