@@ -15,3 +15,4 @@ dependencyResolutionManagement {
 rootProject.name = "mindscroll"
 include(":app")
 include(":islandlab")
+include(":banklab")
