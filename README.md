@@ -99,6 +99,16 @@ On first launch, onboarding walks through:
 The overlays don't need the *display over other apps* permission, because the accessibility
 service draws them.
 
+### Bank apps (experiment)
+
+Some bank apps refuse to open while the reel counter's accessibility service is on. The Contacts
+app's helper, which can't read screen content, doesn't trigger that. To test whether that is the
+difference, Android's accessibility list has a second entry, **Mindscroll bank test
+(experimental)**: it declares only scroll and screen-change events, can't read window content,
+counts nothing and draws nothing ([`BankTestService`](app/src/main/java/io/github/amandhakar/mindscroll/service/BankTestService.kt)).
+Turn the reel counter off and the bank test on, then open the bank app. The detection log shows
+`bank test:` lines with what a scroll still carries without screen access.
+
 ## How reels are counted
 
 The accessibility service only listens to the tracked apps. Within those, it looks for a *reel
