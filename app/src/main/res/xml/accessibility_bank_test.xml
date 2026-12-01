@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Experiment: declares as little as the Contacts helper does (no window content, no view ids),
-     to find out whether bank apps still refuse to open. It counts nothing; it only logs what a
-     scroll event carries without screen access. See BankTestService. -->
+<!-- Experiment: declares exactly what the Contacts helper declares (screen changes only, no
+     window content, no view ids, 1 s timeout), to find out whether bank apps still refuse to
+     open. It counts nothing; it only logs screen changes. See BankTestService. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
-    android:accessibilityEventTypes="typeViewScrolled|typeWindowStateChanged"
+    android:accessibilityEventTypes="typeWindowStateChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:canRetrieveWindowContent="false"
     android:description="@string/bank_test_description"
-    android:notificationTimeout="100" />
+    android:notificationTimeout="1000" />
