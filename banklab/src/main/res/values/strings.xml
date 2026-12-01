@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desc_a">Test only. Gets no events and cannot read the screen. Does nothing.</string>
+    <string name="desc_b">Test only. Same settings as the Contacts app\'s helper: only hears that the screen changed, cannot read it. Does nothing with it.</string>
+    <string name="desc_c">Test only. Same settings as Mindscroll\'s reel counter: can read screen content. Does nothing with it.</string>
+</resources>

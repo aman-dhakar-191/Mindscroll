@@ -122,6 +122,12 @@ counts nothing and draws nothing ([`BankTestService`](app/src/main/java/io/githu
 Turn the reel counter off and the bank test on, then open the bank app. The detection log shows
 `bank test:` lines with what a scroll still carries without screen access.
 
+Result so far: iMobile refuses either entry and opens with both off, so the declaration alone
+isn't it. **Bank Lab** (`banklab/`, its own package, released by the *Bank Lab* workflow as a
+`banklab-v…` pre-release) is a separate test app with three do-nothing accessibility services:
+A declares nothing, B copies the Contacts helper's settings, C copies the reel counter's. Its
+screen lists the services a bank app can see as running, and where each app was installed from.
+
 ## How reels are counted
 
 The accessibility service only listens to the tracked apps. Within those, it looks for a *reel
