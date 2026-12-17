@@ -79,6 +79,10 @@ class MainActivity : Activity() {
         column.addView(button("E. Text changes every second") { ticking("E") })
         column.addView(button("F. Progress bar Live Update (moves every second)") { progress("F") })
         column.addView(button("H. Two Live Updates at once") { two("H") })
+        column.addView(text("Agent Bridge tests: 4 sample agent actions, 6 s apart, each 'running' for 1.5 s then 'done'. Say which of the 4 popped up on screen.", 14f))
+        column.addView(button("I. One Live Update, updated in place") { agent("I", promoted = true, removeBetween = false) })
+        column.addView(button("J. One Live Update, removed 3 s after each action") { agent("J", promoted = true, removeBetween = true) })
+        column.addView(button("K. Like I, but a plain notification (not a Live Update)") { agent("K", promoted = false, removeBetween = false) })
         column.addView(button("Remove all tests") { removeAll() })
 
         column.addView(text("Probe: which notifications are behind an island? Allow notification access for Island Lab only if you want this. It records the app, flags and extra names, never text.", 14f))
@@ -268,6 +272,60 @@ class MainActivity : Activity() {
         handler.post(tick)
     }
 
+    /**
+     * Agent Bridge's live notification, simulated: 4 actions 6 s apart on a high-importance channel with no sound.
+     * Each action posts "running" asking to alert again (onlyAlertOnce off), then "done" 1.5 s later without alerting.
+     * [removeBetween] removes it 3 s after each "done", so the next action is a fresh post instead of an update.
+     */
+    private fun agent(label: String, promoted: Boolean, removeBetween: Boolean) = later(label) {
+        val actions = listOf("Sonique: Play song", "Sonique: Skip", "Contacts: Search contacts", "Pinpoint: Where am I")
+        val m = manager()
+        m.createNotificationChannel(NotificationChannel(AGENT_CHANNEL, "Island Lab agent tests", NotificationManager.IMPORTANCE_HIGH).apply {
+            setSound(null, null)
+            enableVibration(false)
+        })
+        val id = ID_AGENT
+        fun build(title: String, running: Boolean, alert: Boolean): Notification {
+            val app = title.substringBefore(":")
+            val extras = Bundle()
+            if (promoted) {
+                extras.putBoolean("android.requestPromotedOngoing", true)
+                extras.putCharSequence("android.shortCriticalText", if (running) app else "Done")
+            }
+            val b = Notification.Builder(this, AGENT_CHANNEL)
+                .setSmallIcon(countIcon(actions.indexOfFirst { it == title } + 1))
+                .setContentTitle(title)
+                .setContentText(if (running) "Your AI agent is using $app." else "Done in 1.5 s.")
+                .setOngoing(true)
+                .setOnlyAlertOnce(!alert)
+                .setCategory(Notification.CATEGORY_PROGRESS)
+                .setWhen(System.currentTimeMillis())
+                .setShowWhen(true)
+                .addExtras(extras)
+            if (Build.VERSION.SDK_INT >= 36) {
+                val style = Notification.ProgressStyle()
+                    .setStyledByProgress(true)
+                    .addProgressSegment(Notification.ProgressStyle.Segment(100))
+                if (running) style.setProgressIndeterminate(true) else style.setProgress(100)
+                b.setStyle(style)
+            } else {
+                b.setProgress(100, if (running) 0 else 100, running)
+            }
+            return b.build()
+        }
+        addLog("$label: running 4 actions, 6 s apart")
+        actions.forEachIndexed { i, title ->
+            handler.postDelayed({
+                runCatching { m.notify(id, build(title, running = true, alert = true)) }
+                    .onFailure { addLog("$label: failed: ${it.javaClass.simpleName}: ${it.message}") }
+                addLog("$label: action ${i + 1} started (asked to pop up)")
+            }, i * 6_000L)
+            handler.postDelayed({ runCatching { m.notify(id, build(title, running = false, alert = false)) } }, i * 6_000L + 1_500L)
+            if (removeBetween) handler.postDelayed({ m.cancel(id) }, i * 6_000L + 4_500L)
+        }
+        handler.postDelayed({ m.cancel(id); addLog("$label: done, removed") }, 4 * 6_000L)
+    }
+
     /** Two Live Updates at the same time, to see whether the phone stacks, swaps or lets you swipe. */
     private fun two(label: String) = later(label) {
         runCatching {
@@ -353,5 +411,7 @@ class MainActivity : Activity() {
         const val ID_F = 106
         const val ID_H1 = 111
         const val ID_H2 = 112
+        const val ID_AGENT = 121
+        const val AGENT_CHANNEL = "lab_agent"
     }
 }
